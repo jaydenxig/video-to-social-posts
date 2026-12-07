@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Publish Hub · 一键发布台</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--line:#e3ded3;--ink:#201e1a;--mute:#787266;--acc:#b4452c;--acc2:#f5e8e4;--blue:#1d4068;--ok:#2a7b4c;--warn:#ad6700}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.62 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1140px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:23px;margin:0}h2{font-size:18px;margin:0 0 4px}h3{font-size:16px;margin:0}
+.mute{color:var(--mute);font-size:13px}a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#b8b0a2}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.alt{background:var(--blue);border-color:var(--blue);color:#fff}button:disabled{opacity:.48;cursor:default}
+button.sm{padding:3px 9px;font-size:12px}
+input,textarea,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;color:var(--ink);width:100%}
+textarea{resize:vertical;min-height:84px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.dot{display:inline-block;width:8px;height:8px;border-radius:99px;margin-right:6px;background:var(--warn)}.dot.ok{background:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
+.author-bar{background:#161922;color:#e2e8f0;padding:10px 18px;border-radius:12px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px}
+.author-bar a{color:#fde047;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:16px}
+.ep{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.ep:hover{border-color:var(--acc)}.ep .th{aspect-ratio:3/4;background:#eae5dc center/cover no-repeat}.ep .tx{padding:10px 12px}.ep .nm{font-weight:600}
+.tag{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;background:#ece7dd;color:var(--mute);margin:2px 4px 0 0}
+.tag.on{background:#e1f1e7;color:var(--ok)}.tag.work{background:#fff0d4;color:var(--warn)}.tag.err{background:#fbe2dd;color:var(--acc)}
+.banner{padding:11px 15px;border-radius:10px;margin-top:12px;background:#fff0d4;color:#6b4300;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.banner.err{background:#fbe2dd;color:#8a2a17}
+.seg{display:inline-flex;background:#efeae0;padding:4px;border-radius:10px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:7px;font-weight:600;color:var(--mute)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.frames{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.fcard{width:calc(25% - 8px);min-width:112px;position:relative;cursor:pointer}
+.fcard img{width:100%;border-radius:8px;border:3px solid transparent;display:block}
+.fcard.on img{border-color:var(--acc)}
+.fcard .num{position:absolute;top:6px;left:6px;background:#ffe600;color:#111;font-weight:800;font-size:12px;padding:1px 7px;border-radius:6px}
+.two{display:grid;grid-template-columns:1fr 310px;gap:20px}@media(max-width:840px){.two{grid-template-columns:1fr}}
+video{width:100%;max-height:390px;border-radius:10px;background:#000}
+.fld{margin-top:10px}.fld label{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:3px}
+.fld-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.fld-row{grid-template-columns:1fr}}
+.cnt.over{color:var(--acc);font-weight:700}
+.drop{border:2px dashed #ccc5b6;border-radius:12px;padding:18px;text-align:center;color:var(--mute);margin-top:12px}
+.drop.hot{border-color:var(--acc);background:var(--acc2);color:var(--acc)}
+.checks{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;background:#faf8f3;border:1px solid var(--line);border-radius:10px}
+.checks label{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.checks input{width:auto}
+.styles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin-top:10px}
+.st-item{border:2px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;background:#fff;display:flex;flex-direction:column;gap:6px}
+.st-item.on{border-color:var(--acc);background:#fff9f7}
+.st-item img{width:100%;height:135px;object-fit:contain;background:#10131a;border-radius:6px}
+.st-item .st-nm{font-size:12.5px;font-weight:700;line-height:1.3}
+.st-item .st-cat{font-size:11px;color:var(--mute)}
+.st-ph{height:135px;border-radius:6px;background:#f3efe6;color:var(--mute);display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;padding:10px}
+.my-refs{margin-top:12px;padding:12px 14px;border:1px dashed #d8cfbf;border-radius:10px;background:#fffdf8}
+.my-refs .fcard{width:170px;cursor:default}.my-refs .fcard img{cursor:zoom-in;height:170px;object-fit:contain;background:#f3efe6}
+.covers{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;align-items:flex-end}
+.covers figure{margin:0;max-width:235px;display:flex;flex-direction:column;gap:6px}
+.covers img{height:185px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;object-fit:contain;background:#f0ece3}
+.covers figcaption{font-size:12px;color:var(--mute)}
+.empty{height:150px;aspect-ratio:3/4;border:1px dashed #ccc5b6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:12px;text-align:center;padding:8px}
+.agent-box{margin-top:12px;padding:12px 14px;border-radius:10px;background:#edf4fc;border:1px solid #c5daf0;font-size:13px;color:#183454}
+.agent-cmd{margin-top:6px;padding:8px 10px;background:#fff;border:1px solid #d3e1f0;border-radius:8px;font-family:monospace;font-size:12px;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#201e1a;color:#fff;padding:8px 18px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:130}.toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.76);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;overflow-y:auto}.modal.on{display:flex}
+.modal img{max-width:94vw;max-height:90vh;border-radius:10px}
+.dialog{background:#fff;border-radius:14px;max-width:640px;width:100%;padding:22px;max-height:90vh;overflow-y:auto}
+.name{display:grid;grid-template-columns:145px 88px 1fr auto;gap:8px;margin-top:12px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<div class="modal" id="img-modal"><img id="modal-img" src=""></div>
+
+<div class="modal" id="cfg-modal">
+  <div class="dialog" onclick="event.stopPropagation()">
+    <div class="bar"><h2 style="margin:0">API 引擎、账号设定与导出配置</h2><span class="sp"></span><button class="sm" id="cfg-close">关闭</button></div>
+    <p class="mute" style="margin:4px 0 10px">所有密钥仅加密权限保存在你本机 <code>~/.config/video-publisher/keys.json</code>，绝不进入项目目录。</p>
+
+    <h3 style="margin-top:12px">1. 文案大模型（OpenAI 兼容格式）</h3>
+    <div class="bar" style="margin-top:6px">
+      <span class="mute">快捷填入：</span>
+      <button class="sm llm-pre" data-u="https://api.deepseek.com/v1" data-m="deepseek-chat">DeepSeek</button>
+      <button class="sm llm-pre" data-u="https://api.openai.com/v1" data-m="gpt-4.1">OpenAI</button>
+      <button class="sm llm-pre" data-u="https://generativelanguage.googleapis.com/v1beta/openai" data-m="gemini-2.5-flash">Gemini兼容</button>
+      <button class="sm llm-pre" data-u="https://dashscope.aliyuncs.com/compatible-mode/v1" data-m="qwen-plus">通义千问</button>
+      <button class="sm llm-pre" data-u="http://127.0.0.1:11434/v1" data-m="qwen2.5:14b">本地 Ollama</button>
+    </div>
+    <div class="fld-row">
+      <div class="fld"><label>接口 Base URL</label><input id="c-llm-url"></div>
+      <div class="fld"><label>模型名 Model</label><input id="c-llm-model"></div>
+    </div>
+    <div class="fld"><label><span>文案 API Key</span><span class="mute" id="c-llm-mask"></span></label><input id="c-llm-key" type="password" placeholder="留空则保留现有密钥"></div>
+
+    <h3 style="margin-top:16px">2. 封面生图引擎（4 选 1，也可直接用 AI Agent 对话代画）</h3>
+    <div class="fld">
+      <label>默认生图引擎</label>
+      <select id="c-img-prov">
+        <option value="seedream">火山引擎方舟 Seedream 5.5 / 5.0（国内推荐，支持多图参考）</option>
+        <option value="gemini">Google Gemini 原生图像生成 API（支持多图参考）</option>
+        <option value="openai">OpenAI 兼容生图 API（gpt-image-2.5 等）</option>
+        <option value="local_html">本地高清矢量极简引擎（零生图 API 密钥，3 秒免费直出）</option>
+      </select>
+    </div>
+    <div class="fld-row">
+      <div class="fld"><label><span>火山方舟 ARK API Key</span><span class="mute" id="c-ark-mask"></span></label><input id="c-ark-key" type="password" placeholder="留空保留现有"></div>
+      <div class="fld"><label>Seedream 模型名</label><input id="c-ark-model" placeholder="doubao-seedream-5-5-261028"></div>
+    </div>
+    <div class="fld-row">
+      <div class="fld"><label><span>Gemini API Key</span><span class="mute" id="c-gem-mask"></span></label><input id="c-gem-key" type="password" placeholder="留空保留现有"></div>
+      <div class="fld"><label>Gemini 生图模型名</label><input id="c-gem-model" placeholder="gemini-2.5-flash-image"></div>
+    </div>
+    <div class="fld-row">
+      <div class="fld"><label><span>OpenAI 生图 Key</span><span class="mute" id="c-oai-mask"></span></label><input id="c-oai-key" type="password" placeholder="留空保留现有"></div>
+      <div class="fld"><label>OpenAI 生图模型名</label><input id="c-oai-model" placeholder="gpt-image-2.5-sunburst"></div>
+    </div>
+
+    <h3 style="margin-top:16px">3. 视频转文字（可选）</h3>
+    <div class="mute">随视频拖入 .srt / .txt 字幕稿，或本机装好了 whisper 模型，就不用填这里。都没有时，才用这里的云端转写。</div>
+    <div class="bar" style="margin-top:6px">
+      <button class="sm asr-pre" data-u="https://api.openai.com/v1" data-m="whisper-1">OpenAI</button>
+      <button class="sm asr-pre" data-u="https://api.groq.com/openai/v1" data-m="whisper-large-v3-turbo">Groq</button>
+      <span class="mute">也可填其他兼容 OpenAI 的转写接口；只回纯文字、不带时间轴的模型也能用，但 YouTube 章节时间会不准</span>
+    </div>
+    <div class="fld-row">
+      <div class="fld"><label>转写接口 Base URL</label><input id="c-asr-url" placeholder="https://api.openai.com/v1"></div>
+      <div class="fld"><label>转写模型名</label><input id="c-asr-model" placeholder="whisper-1"></div>
+    </div>
+    <div class="fld"><label><span>转写 API Key</span><span class="mute" id="c-asr-mask"></span></label><input id="c-asr-key" type="password" placeholder="留空保留现有"></div>
+
+    <h3 style="margin-top:16px">4. 你的账号人设（决定文案口吻与必带话题）</h3>
+    <div class="fld"><textarea id="c-account" rows="5"></textarea></div>
+    <div class="fld"><label>你的代表作（可选，强烈推荐）：每行一条，格式「标题 ｜ 封面上的字 ｜ 为什么火」，后两项可以不填。AI 写文案时会照着学</label><textarea id="c-seeds" rows="4" placeholder="例：新手第一次装修踩的 5 个坑 ｜ 装修避坑 / 第3个最贵 ｜ 清单式内容收藏多"></textarea><div class="mute" id="c-seeds-err" style="color:var(--acc)"></div></div>
+    <div class="fld"><label>封面署名（可选，显示在「07 奶油杂志」本地封面左下角，例如：你的账号名 · 实操笔记）</label><input id="c-brand" placeholder="留空则不显示"></div>
+
+    <h3 style="margin-top:16px">5. 成品封面自动同步</h3>
+    <div class="checks">
+      <label><input type="checkbox" id="c-dl-on">每次出图自动同步最新封面到 <code>~/Downloads</code>（方便平台上传弹窗首屏直选）</label>
+    </div>
+    <div class="fld"><label>额外按期归档文件夹（可选，例如 ~/Desktop/自媒体封面归档）</label><input id="c-extra-dir" placeholder="可留空"></div>
+
+    <div class="bar" style="margin-top:18px"><button class="pri" id="cfg-save">保存全部设置</button></div>
+  </div>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const len = (s) => [...String(s || '')].length;
+const enc = encodeURIComponent;
+const fileUrl = (id, p) => `/file/${enc(id)}/${p.split('/').map(enc).join('/')}`;
+let timer = null, cur = null;
+
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), Math.min(12000, Math.max(2400, String(t).length * 90))); }
+async function api(url, body, raw) {
+  const opt = body === undefined ? {} : { method: 'POST', body: raw ? body : JSON.stringify(body) };
+  const r = await fetch(url, opt); const j = await r.json();
+  if (j.error) { toast(j.error); throw new Error(j.error); }
+  return j;
+}
+async function copy(text, what) { await navigator.clipboard.writeText(text); toast(`${what || ''}已复制`); }
+function bindZoom() { document.querySelectorAll('img.zoom').forEach((im) => (im.onclick = (e) => { e.stopPropagation(); $('#modal-img').src = im.src; $('#img-modal').classList.add('on'); })); }
+$('#img-modal').onclick = () => $('#img-modal').classList.remove('on');
+$('#cfg-modal').onclick = () => $('#cfg-modal').classList.remove('on');
+$('#cfg-close').onclick = () => $('#cfg-modal').classList.remove('on');
+
+document.querySelectorAll('.llm-pre').forEach((b) => (b.onclick = () => { $('#c-llm-url').value = b.dataset.u; $('#c-llm-model').value = b.dataset.m; }));
+document.querySelectorAll('.asr-pre').forEach((b) => (b.onclick = () => { $('#c-asr-url').value = b.dataset.u; $('#c-asr-model').value = b.dataset.m; }));
+
+// 转写地址/模型只在用户改过时才保存，避免把 .env 里的值「冻结」进 config.local.json
+let asrLoaded = { u: '', m: '' };
+let seedLoaded = '';
+async function openSettings() {
+  const { settings: s } = await api('/api/settings');
+  $('#c-llm-url').value = s.llmBaseUrl || '';
+  $('#c-llm-model').value = s.llmModel || '';
+  $('#c-llm-key').value = '';
+  $('#c-llm-mask').textContent = s.hasLlmKey ? `已配置：${s.llmKeyMask}` : '未配置';
+  $('#c-img-prov').value = s.imageProvider || 'seedream';
+  $('#c-ark-key').value = '';
+  $('#c-ark-mask').textContent = s.hasArkKey ? `已配置：${s.arkKeyMask}` : '未配置';
+  $('#c-ark-model').value = s.seedreamModel || 'doubao-seedream-5-5-261028';
+  $('#c-gem-key').value = '';
+  $('#c-gem-mask').textContent = s.hasGeminiKey ? `已配置：${s.geminiKeyMask}` : '未配置';
+  $('#c-gem-model').value = s.geminiImageModel || '';
+  $('#c-oai-key').value = '';
+  $('#c-oai-mask').textContent = s.hasOpenaiImageKey ? `已配置：${s.openaiImageKeyMask}` : '未配置';
+  $('#c-oai-model').value = s.openaiImageModel || '';
+  $('#c-asr-url').value = s.whisperBaseUrl || '';
+  $('#c-asr-model').value = s.whisperModel || '';
+  asrLoaded = { u: $('#c-asr-url').value, m: $('#c-asr-model').value };
+  $('#c-asr-key').value = '';
+  $('#c-asr-mask').textContent = s.hasWhisperKey ? `已配置：${s.whisperKeyMask}` : '未配置';
+  $('#c-account').value = s.accountText || '';
+  $('#c-seeds').value = s.seedText || '';
+  seedLoaded = $('#c-seeds').value;
+  $('#c-seeds-err').textContent = s.seedError || '';
+  $('#c-brand').value = s.coverBrandText || '';
+  $('#c-dl-on').checked = Boolean(s.exportToDownloads);
+  $('#c-extra-dir').value = s.extraArchiveDir || '';
+  $('#cfg-modal').classList.add('on');
+}
+
+$('#cfg-save').onclick = async () => {
+  await api('/api/settings', {
+    llmBaseUrl: $('#c-llm-url').value.trim(),
+    llmModel: $('#c-llm-model').value.trim(),
+    imageProvider: $('#c-img-prov').value,
+    seedreamModel: $('#c-ark-model').value.trim(),
+    geminiImageModel: $('#c-gem-model').value.trim(),
+    openaiImageModel: $('#c-oai-model').value.trim(),
+    whisperBaseUrl: $('#c-asr-url').value.trim() !== asrLoaded.u ? $('#c-asr-url').value.trim() : undefined,
+    whisperModel: $('#c-asr-model').value.trim() !== asrLoaded.m ? $('#c-asr-model').value.trim() : undefined,
+    accountText: $('#c-account').value,
+    seedText: $('#c-seeds').value !== seedLoaded ? $('#c-seeds').value : undefined,
+    coverBrandText: $('#c-brand').value.trim(),
+    exportToDownloads: $('#c-dl-on').checked,
+    extraArchiveDir: $('#c-extra-dir').value.trim(),
+    keys: {
+      llmApiKey: $('#c-llm-key').value.trim(),
+      arkApiKey: $('#c-ark-key').value.trim(),
+      geminiApiKey: $('#c-gem-key').value.trim(),
+      openaiImageApiKey: $('#c-oai-key').value.trim(),
+      whisperApiKey: $('#c-asr-key').value.trim(),
+    },
+  });
+  $('#cfg-modal').classList.remove('on');
+  toast('设置已保存并立即生效');
+  route();
+};
+
+const authorHeader = () => `<div class="author-bar">
+  <b>Video Publish Hub · AI 自媒体一键发布台</b>
+  <span>开源作者：<b>赢政用AI（Jayden）</b></span>
+  <span class="sp"></span>
+  <a href="https://v.douyin.com/lfMhUUg9RK8/" target="_blank">抖音 @赢政用AI</a> ·
+  <a href="https://space.bilibili.com/102525657" target="_blank">B站主页</a> ·
+  <a href="https://github.com/jaydenxig" target="_blank">GitHub @jaydenxig</a>
+</div>`;
+
+const cfgBtn = (s) => `<button id="open-cfg"><span class="dot ${(s?.hasLlmKey && (s?.imageProvider === 'local_html' || s?.hasArkKey || s?.hasGeminiKey || s?.hasOpenaiImageKey)) ? 'ok' : ''}"></span>API 与账号设置</button>`;
+
+// ---------------- 首页列表 ----------------
+async function showList() {
+  cur = null;
+  $('#app').innerHTML = `
+    ${authorHeader()}
+    <div class="bar"><h1>全部作品</h1><span class="sp"></span><span id="cfg-slot"></span><button id="open-portraits">常驻头像库</button><button class="pri" id="inbox">打开「待发布」文件夹</button></div>
+    <div class="drop" id="vdrop">把剪好的成片拖到这里（如有 .srt 字幕或 .txt 稿子可一起拖入，秒出文字稿）。支持「本期截人像 / 常驻头像 / 无需真人出镜」三种模式与 8 套爆款封面风格。</div>
+    <div id="env-warn"></div>
+    <input id="q" style="margin-top:12px" placeholder="搜索作品名、标题、话题或视频台词……">
+    <div id="list"></div>`;
+  $('#inbox').onclick = () => api('/api/open-dir', { what: 'inbox' });
+  $('#open-portraits').onclick = () => api('/api/open-dir', { what: 'portraits' });
+  const vd = $('#vdrop'), vtxt = vd.textContent;
+  vd.ondragover = (e) => { e.preventDefault(); vd.classList.add('hot'); };
+  vd.ondragleave = () => vd.classList.remove('hot');
+  vd.ondrop = async (e) => {
+    e.preventDefault(); vd.classList.remove('hot');
+    const files = [...e.dataTransfer.files].sort((a, b) => a.type.startsWith('video/') - b.type.startsWith('video/'));
+    for (const f of files) {
+      await new Promise((ok, bad) => {
+        const x = new XMLHttpRequest(); x.open('POST', '/api/upload?name=' + enc(f.name));
+        x.upload.onprogress = (p) => (vd.textContent = `正在导入 ${f.name}：${Math.round((p.loaded / p.total) * 100)}%`);
+        x.onload = () => { const j = JSON.parse(x.responseText || '{}'); j.error ? bad(new Error(j.error)) : ok(); };
+        x.onerror = () => bad(new Error('上传失败')); x.send(f);
+      }).catch((err) => toast(err.message));
+    }
+    vd.textContent = vtxt; load();
+  };
+  let last = '';
+  const load = async () => {
+    const d = await api('/api/eps?q=' + enc($('#q').value.trim()));
+    $('#cfg-slot').innerHTML = cfgBtn(d.settings);
+    $('#open-cfg').onclick = openSettings;
+    $('#env-warn').innerHTML = d.settings && d.settings.hasFfmpeg === false ? `<div class="banner err">⚠️ ${esc(d.settings.ffmpegHelp)}</div>` : '';
+    const s = JSON.stringify({ eps: d.eps, waiting: d.waiting }); if (s === last) return; last = s;
+    $('#list').innerHTML =
+      (d.waiting.length ? `<div class="banner">收到 ${d.waiting.map(esc).join('、')}，正在后台转写与抽帧……</div>` : '') +
+      (d.eps.length ? `<div class="grid">${d.eps.map((e) => `
+        <div class="ep" data-id="${esc(e.id)}">
+          <div class="th" style="${e.thumb ? `background-image:url('${fileUrl(e.id, e.thumb)}')` : ''}"></div>
+          <div class="tx">
+            <div class="nm">${e.ep ? `第 ${e.ep} 期 · ` : ''}${esc(e.name || '待起名')}</div>
+            <div class="mute">${esc(e.date)}</div>
+            <span class="tag">${e.portraitMode === 'none' ? '无需真人' : e.portraitMode === 'saved' ? '常驻头像' : '本期人像'}</span>
+            ${e.status === 'working' ? `<span class="tag work">${esc(e.stage || '处理中')}</span>` : e.status === 'error' ? '<span class="tag err">点击查看错误</span>' : (!e.hasCopy ? '<span class="tag work">待生成文案</span>' : '<span class="tag on">文案已就绪</span>')}
+          </div>
+        </div>`).join('')}</div>` : `<p class="mute" style="margin-top:26px">还没有作品，把任意视频拖进上方虚线框即可开始。</p>`);
+    document.querySelectorAll('.ep').forEach((el) => (el.onclick = () => (location.hash = '#/ep/' + enc(el.dataset.id))));
+  };
+  $('#q').oninput = load;
+  await load(); timer = setInterval(load, 3000);
+}
+
+// ---------------- 单期详情 ----------------
+async function showEp(id) { cur = await api('/api/ep/' + enc(id)); renderEp(); }
+function setCur(d) { cur = d; if (location.hash !== '#/ep/' + enc(d.id)) history.replaceState(null, '', '#/ep/' + enc(d.id)); }
+function act(name, body) { return api(`/api/ep/${enc(cur.id)}/${name}`, body); }
+async function busy(btn, msg, fn) { const t = btn.textContent; btn.disabled = true; btn.textContent = msg; try { await fn(); } catch { btn.disabled = false; btn.textContent = t; } }
+
+function renderEp() {
+  const { id, info, platforms, coverSpecs, presets, savedPortraits, settings, customRefs = [] } = cur;
+  const working = info.status === 'working';
+  const hasCopy = Object.keys(info.platforms || {}).length > 0;
+  const pMode = info.portraitMode || 'frame';
+  const styleId = info.styleId || 'burst_dark';
+  const consMode = info.consistencyMode || 'consistent';
+  const selPlats = new Set(info.selectedPlatforms || platforms.map((p) => p.id));
+  const cov = info.cover || {};
+  const canGenCopy = !working && (pMode === 'none' || (pMode === 'saved' && info.chosen) || (pMode === 'frame' && info.chosen));
+
+  // 计算当前勾选平台所需的封面尺寸
+  const activeRatios = new Set();
+  platforms.filter((p) => selPlats.has(p.id)).forEach((p) => p.covers.forEach((k) => activeRatios.add(k)));
+
+  const provLabel = { seedream: '火山 Seedream', gemini: 'Gemini Imagen', openai: 'OpenAI 生图', local_html: '本地极简引擎(免API)' }[settings.imageProvider] || settings.imageProvider;
+
+  $('#app').innerHTML = `
+    ${authorHeader()}
+    <div class="bar"><button id="back">← 全部作品</button><span class="sp"></span>${cfgBtn(settings)}<button id="folder">在文件夹中显示</button></div>
+    <div class="name">
+      <input id="n-date" type="date" value="${esc(info.date)}">
+      <input id="n-ep" type="number" min="0" placeholder="期数" value="${info.ep ?? ''}">
+      <input id="n-name" placeholder="作品简称" value="${esc(info.name)}">
+      <button id="n-save" ${working ? 'disabled' : ''}>改名</button>
+    </div>
+    ${working ? `<div class="banner">${esc(info.stage || '正在处理')}……完成后页面自动刷新。</div>` : ''}
+    ${info.status === 'error' ? `<div class="banner err">出错：${esc(info.error)} <button class="sm" id="retry">重试</button></div>` : ''}
+
+    <div class="card">
+      <div class="bar">
+        <h2>一、选择出镜方式与要发布的平台</h2>
+        <span class="sp"></span>
+        <div class="seg" id="pmode-seg">
+          <button data-m="frame" class="${pMode === 'frame' ? 'on' : ''}">本期视频截人像</button>
+          <button data-m="saved" class="${pMode === 'saved' ? 'on' : ''}">使用常驻头像库 (${savedPortraits.length})</button>
+          <button data-m="none" class="${pMode === 'none' ? 'on' : ''}">无需真人出镜（纯视觉）</button>
+        </div>
+      </div>
+
+      ${pMode === 'frame' ? `
+        <p class="mute" style="margin-top:8px">点击下方带编号的候选截图挑选出镜头像，或在右侧视频拖到最顺眼的一帧点「截取当前帧」；挑到特别好看的可以点「存入常驻头像库」以后每期一键复用。</p>
+        ${info.framesNote ? `<p class="mute" style="color:var(--warn)">${esc(info.framesNote)}</p>` : ''}
+        <div class="two">
+          <div>
+            <div class="frames">${(info.frames || []).map((f, idx) => `
+              <div class="fcard ${f === info.chosen ? 'on' : ''}" data-f="${esc(f)}">
+                <span class="num">#${idx + 1}</span>
+                <img loading="lazy" src="${fileUrl(id, '候选截图/' + f)}">
+              </div>`).join('')}</div>
+            ${info.chosen ? `<div class="bar" style="margin-top:10px"><span class="mute">已锁定：<b>${esc(info.chosen)}</b></span><button class="sm" id="save-portrait">★ 将这张存入常驻头像库</button></div>` : ''}
+          </div>
+          <div>
+            <video src="${fileUrl(id, info.video)}" controls preload="metadata"></video>
+            <div class="bar" style="margin-top:8px"><button id="grab">截取当前视频帧</button><button id="reframes">重新自动挑一批</button></div>
+          </div>
+        </div>` : pMode === 'saved' ? `
+        <p class="mute" style="margin-top:8px">从你的常驻高颜值头像库中选择一张（不受当期视频光线影响，保持每期人物最佳状态）：</p>
+        <div class="frames">
+          ${savedPortraits.map((f) => `<div class="fcard ${f === info.chosen ? 'on' : ''}" data-sp="${esc(f)}"><img src="/portrait/${enc(f)}"><div class="mute" style="text-align:center;font-size:11px;margin-top:3px">${esc(f)}</div></div>`).join('') || '<p class="mute">头像库还是空的：可先切回「本期视频截人像」把满意的一帧存入，或直接拖入照片上传。</p>'}
+        </div>
+        <div class="drop" id="pdrop">把你拍得最好看的个人半身照拖到这里上传进「常驻头像库」</div>` : `
+        <div class="banner" style="background:#eef7f1;color:#1d5935">已启用「无需真人出镜（纯视觉封面）」：跳过挑人脸步骤，画面将采用纯 3D 设备 / 极客终端 / PK 对比 / 数据图表饱满构图（强制 0 人脸）。</div>`}
+
+      <div class="checks" id="plat-checks">
+        <span class="mute">本次要生成的平台（只勾抖音就只算抖音文案与竖版封面）：</span>
+        ${platforms.map((p) => `<label><input type="checkbox" value="${esc(p.id)}" ${selPlats.has(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('')}
+      </div>
+
+      <div class="bar" style="margin-top:14px">
+        <input id="copy-hint" placeholder="给文案模型的额外叮嘱（可选，如：突出省钱和半天跑通）" style="max-width:420px">
+        <button class="${hasCopy ? '' : 'pri'}" id="gen-copy" ${canGenCopy ? '' : 'disabled'}>${hasCopy ? '重新生成选中平台文案与封面方案' : '下一步：生成文案与封面方案'}</button>
+        ${canGenCopy ? '' : '<span class="mute" style="color:var(--acc)">请先选定一张人像，或点击右上切换为「无需真人出镜」</span>'}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="bar">
+        <h2>二、封面风格库、一致性档位与双通道生图</h2>
+        <span class="sp"></span>
+        <div class="seg" id="cons-seg">
+          <button data-c="consistent" class="${consMode === 'consistent' ? 'on' : ''}" title="锁死版式骨架并自动参考上一期定稿封面，保证主页九宫格高度统一">保持高度一致（系列锁定）</button>
+          <button data-c="varied" class="${consMode === 'varied' ? 'on' : ''}" title="保留同水准审美但自动轮换构图站位与撞色方案">风格相似有变化（创意微变）</button>
+        </div>
+      </div>
+
+      <p class="mute" style="margin-top:6px">点选一套内置参考风格（05～08 号风格即使不配任何生图 API 也能切到「本地极简引擎」3 秒免费直出）：</p>
+      <div class="styles-grid">
+        ${presets.map((st) => `<div class="st-item ${st.id === styleId ? 'on' : ''}" data-st="${esc(st.id)}">
+          ${st.isCustom
+            ? (customRefs.length ? `<img class="zoom" src="/custom-ref/${enc(customRefs[0].file)}">` : '<div class="st-ph">点这里，上传你自己的封面当样板</div>')
+            : `<img class="zoom" src="/preset/${enc(pMode === 'none' ? st.refNoFace : st.refPortraitVert)}">`}
+          <div class="st-nm">${esc(st.name)}</div>
+          <div class="st-cat">${esc(st.category)}</div>
+        </div>`).join('')}
+      </div>
+
+      ${styleId === 'custom' ? `<div class="my-refs">
+        <b>我的样板</b>
+        <span class="mute">　竖版封面参考竖版样板、横版封面参考横版样板，各传一张最好。同方向传了好几张时，「保持高度一致」只用排在最前面的那张，「风格相似有变化」会按期轮换着参考。</span>
+        <div class="frames">${customRefs.map((c) => `<div class="fcard">
+          <img class="zoom" src="/custom-ref/${enc(c.file)}">
+          <div class="bar" style="margin-top:4px"><span class="mute" style="font-size:11px">${c.horiz ? '横版' : '竖版'}${c.w ? ` · ${c.w}×${c.h}` : ''}</span><span class="sp"></span><button class="sm ref-del" data-f="${esc(c.file)}">删除</button></div>
+        </div>`).join('')}</div>
+        <div class="drop" id="refdrop">把你自己做过、数据好的封面拖到这里（jpg / png / webp）　<button class="sm" id="ref-pick">或点这里选择图片</button><input type="file" id="ref-file" accept="image/png,image/jpeg,image/webp" multiple hidden></div>
+        ${customRefs.length ? '' : '<p style="color:var(--acc);margin:8px 0 0">还没有样板：至少上传一张，才能用「我的样板」出图。</p>'}
+        <p class="mute" style="margin:6px 0 0">「免API本地极简秒出」画不了你的样板，请用「一键生图」（生图 API）或「交由 AI Agent 代画」。</p>
+      </div>` : ''}
+
+      <div class="fld-row" style="margin-top:14px">
+        <div class="fld"><label>大字第一行</label><input data-cov="line1" value="${esc(cov.line1)}" placeholder="如：AI做封面"></div>
+        <div class="fld"><label>大字第二行（核心视觉焦点）</label><input data-cov="line2" value="${esc(cov.line2)}" placeholder="如：被抖音干爆"></div>
+      </div>
+      <div class="fld-row">
+        <div class="fld"><label>副标题胶囊条</label><input data-cov="sub" value="${esc(cov.sub)}" placeholder="具体数字或结果"></div>
+        <div class="fld"><label>清单要点（顿号隔开，极简风可留空）</label><input data-cov="stickers" value="${esc((cov.stickers || []).join('、'))}"></div>
+      </div>
+      <div class="fld-row">
+        <div class="fld"><label>右上角印章（可留空）</label><input data-cov="badge" value="${esc(cov.badge || '')}"></div>
+        <div class="fld"><label>底角重点短签（可留空）</label><input data-cov="bottomTag" value="${esc(cov.bottomTag || '')}"></div>
+      </div>
+      <div class="fld"><label>核心视觉道具描述</label><textarea data-cov="props" rows="2">${esc(cov.props || '')}</textarea></div>
+
+      <div class="checks" id="ratio-checks">
+        <span class="mute">要生成的封面尺寸（已按上方所选平台自动勾选）：</span>
+        ${Object.entries(coverSpecs).map(([k, sp]) => `<label><input type="checkbox" value="${esc(k)}" ${activeRatios.has(k) ? 'checked' : ''}>${esc(sp.label)}</label>`).join('')}
+      </div>
+
+      <div class="bar" style="margin-top:12px">
+        <input id="cover-hint" placeholder="额外画面微调要求（可选）" style="max-width:320px">
+        <button class="pri" id="btn-api-gen" ${working ? 'disabled' : ''}>一键生图（当前：${esc(provLabel)}）</button>
+        <button class="sm" id="btn-local-gen" ${working ? 'disabled' : ''}>免API本地极简秒出</button>
+        <button class="alt" id="btn-agent-gen" ${working ? 'disabled' : ''}>交由 AI Agent 代画（复制口令）</button>
+      </div>
+
+      ${cur.agentTask ? `<div class="agent-box">
+        <div class="bar"><b>${cur.agentTask.status === 'done' ? '✓ AI Agent 代画封面已全部回填' : '已打包 AI Agent 待画任务（粘贴口令发给 Claude / Gemini 即可，回填后自动刷新）'}</b><span class="sp"></span><button class="sm" id="cp-agent">复制口令</button></div>
+        <div class="agent-cmd">${esc(cur.agentTask.commandText)}</div>
+      </div>` : ''}
+
+      <div class="covers">
+        ${Object.keys(coverSpecs).map((k) => { const c = info.covers?.[k]; return c
+          ? `<figure>
+              <img class="zoom" src="${fileUrl(id, '封面/' + c.file)}?t=${c.at}">
+              <figcaption>${esc(coverSpecs[k].label)} · ${coverSpecs[k].w}×${coverSpecs[k].h}</figcaption>
+              <div class="bar" style="gap:5px"><button class="sm one-api" data-k="${esc(k)}">重画</button><button class="sm one-agent" data-k="${esc(k)}">Agent重画</button></div>
+            </figure>`
+          : `<figure>
+              <div class="empty">${esc(coverSpecs[k].label)}<br>待生成</div>
+              <div class="bar" style="gap:5px"><button class="sm one-api" data-k="${esc(k)}">生成</button><button class="sm one-agent" data-k="${esc(k)}">Agent生成</button></div>
+            </figure>`; }).join('')}
+      </div>
+
+      <div class="bar" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)">
+        <span class="mute">外部封面拖入区 / 导出同步：</span>
+        <button class="sm" id="sync-dl">同步封面到下载目录</button>
+        <button class="sm" id="open-dl">打开下载目录</button>
+        <button class="sm" id="open-mat">打开提示词与材料文件夹</button>
+      </div>
+      <div class="drop" id="cdrop">也可把你在外部做好的封面直接拖到这里，自动精准裁切适配并同步到下载目录</div>
+    </div>
+
+    ${hasCopy ? `<h2 style="margin-top:26px">三、各平台文案（点击一键复制）</h2>
+      ${platforms.filter((p) => selPlats.has(p.id) && info.platforms?.[p.id]).map((p) => { const v = info.platforms[p.id]; return `
+      <div class="card plat" data-p="${esc(p.id)}">
+        <div class="bar"><h3>${esc(p.name)}</h3><span class="sp"></span><input class="hint" placeholder="重写方向（可选）" style="width:210px"><button class="sm re">单独重写</button></div>
+        <div class="fld"><label><span>${esc(p.titleLabel)} <span class="cnt" data-k="title"></span></span><button class="sm" data-cp="title">复制</button></label><input data-k="title" value="${esc(v.title)}"></div>
+        <div class="fld"><label><span>${esc(p.descLabel)} <span class="cnt" data-k="desc"></span></span><span><button class="sm" data-cp="desc">复制</button>${p.tagStyle === 'hash' ? ' <button class="sm" data-cp="both">连话题一起复制</button>' : ''}</span></label><textarea data-k="desc" rows="5">${esc(v.desc)}</textarea></div>
+        <div class="fld"><label><span>话题 <span class="cnt" data-k="tags"></span></span><button class="sm" data-cp="tags">复制话题</button></label><input data-k="tags" value="${esc(p.tagStyle === 'hash' ? v.tags.map((t) => '#' + t).join(' ') : v.tags.join(' '))}"></div>
+      </div>`; }).join('')}` : ''}`;
+
+  $('#back').onclick = () => (location.hash = '#/');
+  $('#open-cfg').onclick = openSettings;
+  $('#folder').onclick = () => act('reveal', { what: 'folder' });
+  $('#n-save').onclick = async () => { setCur(await act('rename', { date: $('#n-date').value, ep: $('#n-ep').value, name: $('#n-name').value })); renderEp(); toast('已改名'); };
+  if ($('#retry')) $('#retry').onclick = async () => { await act('retry', {}); route(); };
+
+  // 三态出镜切换
+  document.querySelectorAll('#pmode-seg button').forEach((b) => (b.onclick = async () => {
+    const mode = b.dataset.m;
+    const chosen = mode === 'saved' ? (savedPortraits[0] || '') : mode === 'none' ? '' : info.chosen;
+    setCur(await act('choose', { portraitMode: mode, frame: chosen }));
+    renderEp();
+  }));
+  document.querySelectorAll('.fcard[data-f]').forEach((el) => (el.onclick = async () => { setCur(await act('choose', { portraitMode: 'frame', frame: el.dataset.f })); renderEp(); toast('已选定该出镜帧'); }));
+  document.querySelectorAll('.fcard[data-sp]').forEach((el) => (el.onclick = async () => { setCur(await act('choose', { portraitMode: 'saved', frame: el.dataset.sp })); renderEp(); toast('已选用常驻头像'); }));
+  if ($('#save-portrait')) $('#save-portrait').onclick = async () => { const r = await act('save-to-portraits', { frame: info.chosen }); setCur(r); renderEp(); toast(`已存入常驻头像库：${r.savedFile}`); };
+  if ($('#grab')) $('#grab').onclick = async () => { setCur(await act('frame', { t: $('video').currentTime })); renderEp(); toast('已截取并选中'); };
+  if ($('#reframes')) $('#reframes').onclick = (e) => busy(e.target, '重挑中……', async () => { setCur(await act('reframes', {})); renderEp(); });
+  if ($('#refdrop')) {
+    const rd = $('#refdrop');
+    const uploadRefs = async (files) => {
+      let n = 0;
+      for (const f of files) {
+        if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { toast(f.name + ' 不是 jpg / png / webp，已跳过'); continue; }
+        const r = await api('/api/custom-ref?name=' + enc(f.name), f, true);
+        cur.customRefs = r.customRefs; n++;
+      }
+      if (n) { renderEp(); toast('已上传 ' + n + ' 张样板'); }
+    };
+    rd.ondragover = (e) => { e.preventDefault(); rd.classList.add('hot'); };
+    rd.ondragleave = () => rd.classList.remove('hot');
+    rd.ondrop = (e) => { e.preventDefault(); rd.classList.remove('hot'); uploadRefs([...e.dataTransfer.files]); };
+    $('#ref-pick').onclick = () => $('#ref-file').click();
+    $('#ref-file').onchange = (e) => uploadRefs([...e.target.files]);
+  }
+  document.querySelectorAll('.ref-del').forEach((b) => (b.onclick = async () => {
+    if (!confirm('删除这张样板？只删发布台里存的这一份，你电脑上的原图不受影响。')) return;
+    const r = await api('/api/custom-ref-delete', { file: b.dataset.f });
+    cur.customRefs = r.customRefs; renderEp(); toast('已删除');
+  }));
+
+  if ($('#pdrop')) {
+    const pd = $('#pdrop');
+    pd.ondragover = (e) => { e.preventDefault(); pd.classList.add('hot'); };
+    pd.ondragleave = () => pd.classList.remove('hot');
+    pd.ondrop = async (e) => {
+      e.preventDefault(); pd.classList.remove('hot');
+      for (const f of e.dataTransfer.files) {
+        if (!f.type.startsWith('image/')) continue;
+        const r = await api('/api/upload-portrait?name=' + enc(f.name), f, true);
+        setCur(await act('choose', { portraitMode: 'saved', frame: r.file }));
+      }
+      renderEp(); toast('已上传并选中常驻头像');
+    };
+  }
+
+  // 平台多选
+  const readSelPlats = () => [...document.querySelectorAll('#plat-checks input:checked')].map((x) => x.value);
+  document.querySelectorAll('#plat-checks input').forEach((el) => (el.onchange = async () => {
+    const sp = readSelPlats();
+    if (!sp.length) { el.checked = true; return toast('至少保留一个平台'); }
+    setCur(await act('save', { selectedPlatforms: sp })); renderEp();
+  }));
+
+  $('#gen-copy').onclick = (e) => busy(e.target, '正在生成文案与封面方案……', async () => {
+    setCur(await act('generate-copy', { hint: $('#copy-hint').value.trim(), selectedPlatforms: readSelPlats() }));
+    renderEp(); toast('文案与封面方案已就绪');
+  });
+
+  // 风格与一致性切换
+  document.querySelectorAll('#cons-seg button').forEach((b) => (b.onclick = async () => {
+    setCur(await act('save', { consistencyMode: b.dataset.c })); renderEp();
+    toast(b.dataset.c === 'consistent' ? '已切换：保持高度一致（系列锁定）' : '已切换：风格相似但有变化');
+  }));
+  document.querySelectorAll('.st-item').forEach((el) => (el.onclick = async () => {
+    setCur(await act('save', { styleId: el.dataset.st })); renderEp();
+  }));
+
+  const readCover = () => ({
+    line1: $('[data-cov=line1]').value,
+    line2: $('[data-cov=line2]').value,
+    sub: $('[data-cov=sub]').value,
+    badge: $('[data-cov=badge]').value,
+    bottomTag: $('[data-cov=bottomTag]').value,
+    stickers: $('[data-cov=stickers]').value.split(/[、,，]/).map((s) => s.trim()).filter(Boolean),
+    props: $('[data-cov=props]').value,
+  });
+  document.querySelectorAll('[data-cov]').forEach((el) => (el.onchange = async () => { setCur(await act('save', { cover: readCover() })); toast('封面文字已保存'); }));
+
+  const runGen = async (btn, keys, providerOverride = '') => {
+    if (!keys.length) return toast('请至少勾选一个封面尺寸');
+    await busy(btn, `正在生成 ${keys.length} 张封面……`, async () => {
+      const res = await act('generate-covers', { cover: readCover(), keys, hint: $('#cover-hint').value.trim(), provider: providerOverride });
+      setCur(res); renderEp();
+      const g = res.genRes || {};
+      const notes = [...(g.errors || []), ...(g.warnings || [])];
+      toast(`已生成 ${g.ok?.length ?? keys.length} 张封面并同步至下载目录${notes.length ? `。请注意：${notes.join('；')}` : ''}`);
+    });
+  };
+  const runAgent = async (btn, keys) => {
+    if (!keys.length) return toast('请至少勾选一个封面尺寸');
+    await busy(btn, '打包中……', async () => {
+      const res = await act('queue-agent-cover', { cover: readCover(), keys, hint: $('#cover-hint').value.trim() });
+      setCur(res); renderEp();
+      if (res.agentTask?.commandText) { try { await navigator.clipboard.writeText(res.agentTask.commandText); toast('待画任务已生成且口令已复制！去对话粘贴即可'); } catch {} }
+    });
+  };
+
+  const checkedRatios = () => [...document.querySelectorAll('#ratio-checks input:checked')].map((x) => x.value);
+  $('#btn-api-gen').onclick = (e) => runGen(e.target, checkedRatios());
+  $('#btn-local-gen').onclick = (e) => runGen(e.target, checkedRatios(), 'local_html');
+  $('#btn-agent-gen').onclick = (e) => runAgent(e.target, checkedRatios());
+  document.querySelectorAll('.one-api').forEach((b) => (b.onclick = () => runGen(b, [b.dataset.k])));
+  document.querySelectorAll('.one-agent').forEach((b) => (b.onclick = () => runAgent(b, [b.dataset.k])));
+  if ($('#cp-agent')) $('#cp-agent').onclick = () => copy(cur.agentTask?.commandText || '', '口令');
+
+  $('#sync-dl').onclick = async () => { const r = await act('sync-covers', {}); toast(`已同步 ${r.sync?.syncedFiles?.length || 0} 张封面到下载目录`); };
+  $('#open-dl').onclick = () => act('reveal', { what: 'downloads' });
+  $('#open-mat').onclick = () => act('reveal', { what: 'materials' });
+
+  const cdrop = $('#cdrop');
+  cdrop.ondragover = (e) => { e.preventDefault(); cdrop.classList.add('hot'); };
+  cdrop.ondragleave = () => cdrop.classList.remove('hot');
+  cdrop.ondrop = async (e) => {
+    e.preventDefault(); cdrop.classList.remove('hot');
+    for (const f of e.dataTransfer.files) {
+      if (f.type.startsWith('image/')) setCur(await api(`/api/ep/${enc(cur.id)}/cover?name=${enc(f.name)}`, f, true));
+    }
+    renderEp(); toast('封面已裁切归档并同步到下载目录');
+  };
+
+  document.querySelectorAll('.plat').forEach((card) => {
+    const p = platforms.find((x) => x.id === card.dataset.p);
+    const val = (k) => $(`[data-k=${k}]:not(.cnt)`, card).value;
+    const tags = () => val('tags').split(/[\s,，#＃]+/).filter(Boolean);
+    const tStr = () => (p.tagStyle === 'comma' ? tags().join(', ') : tags().map((t) => '#' + t).join(' '));
+    const count = () => {
+      $(`.cnt[data-k=title]`, card).textContent = `${len(val('title'))}/${p.titleMax}`;
+      $(`.cnt[data-k=desc]`, card).textContent = `${len(val('desc'))}/${p.descMax}`;
+      $(`.cnt[data-k=tags]`, card).textContent = `${tags().length}/${p.tagsMax}`;
+    };
+    count();
+    card.querySelectorAll('input[data-k],textarea[data-k]').forEach((el) => {
+      el.oninput = count;
+      el.onchange = async () => {
+        const patch = {};
+        document.querySelectorAll('.plat').forEach((c2) => {
+          const v2 = (k) => $(`[data-k=${k}]:not(.cnt)`, c2).value;
+          patch[c2.dataset.p] = { title: v2('title'), desc: v2('desc'), tags: v2('tags').split(/[\s,，#＃]+/).filter(Boolean) };
+        });
+        setCur(await act('save', { platforms: patch })); toast('文案已保存');
+      };
+    });
+    card.querySelectorAll('[data-cp]').forEach((b) => (b.onclick = () => {
+      const k = b.dataset.cp;
+      copy(k === 'tags' ? tStr() : k === 'both' ? `${val('desc')}\n${tStr()}` : val(k), p.name);
+    }));
+    $('.re', card).onclick = (e) => busy(e.target, '重写中……', async () => { setCur(await act('rewrite', { only: p.id, hint: $('.hint', card).value })); renderEp(); });
+  });
+
+  bindZoom();
+  clearInterval(timer);
+  const waitAgent = cur.agentTask?.status === 'pending';
+  if (working || waitAgent) {
+    timer = setInterval(async () => {
+      const d = await api('/api/ep/' + enc(cur.id));
+      if (JSON.stringify(d.info) !== JSON.stringify(cur.info) || JSON.stringify(d.agentTask) !== JSON.stringify(cur.agentTask)) {
+        setCur(d); renderEp();
+      }
+    }, 2500);
+  }
+}
+
+function route() {
+  clearInterval(timer);
+  const m = location.hash.match(/^#\/ep\/(.+)$/);
+  (m ? showEp(decodeURIComponent(m[1])) : showList()).catch((e) => { $('#app').innerHTML = `<p>${esc(e.message)}</p><button onclick="location.hash='#/'">返回首页</button>`; });
+}
+window.onhashchange = route; route();
+</script>
+</body>
+</html>

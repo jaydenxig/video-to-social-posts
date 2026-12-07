@@ -1,0 +1,43 @@
+{
+  "name": "video-to-social-posts",
+  "version": "1.0.0",
+  "description": "一条视频一键生成抖音/视频号/小红书/B站/YouTube 五平台标题、简介、话题与 4 尺寸封面（3:4、9:16、16:9、4:3）。本地运行、零依赖，网页可用，也可由 Claude Code / Codex / Cursor 等 AI Agent 通过 JSON 命令行驱动。Turn one video into a ready-to-post package (copy + cover thumbnails) for Douyin, WeChat Channels, Xiaohongshu, Bilibili and YouTube.",
+  "keywords": [
+    "douyin",
+    "xiaohongshu",
+    "bilibili",
+    "youtube",
+    "wechat-channels",
+    "video-thumbnail",
+    "cover-generator",
+    "social-media-automation",
+    "content-creator",
+    "ai-agent",
+    "claude-code",
+    "agent-skill",
+    "seedream",
+    "whisper",
+    "自媒体",
+    "封面生成",
+    "多平台发布"
+  ],
+  "type": "module",
+  "author": "赢政用AI (Jayden) <https://github.com/jaydenxig>",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jaydenxig/video-to-social-posts.git"
+  },
+  "homepage": "https://github.com/jaydenxig/video-to-social-posts#readme",
+  "bugs": {
+    "url": "https://github.com/jaydenxig/video-to-social-posts/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "cli": "node cli.mjs",
+    "help": "node cli.mjs --help"
+  }
+}

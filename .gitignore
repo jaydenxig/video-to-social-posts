@@ -1,0 +1,17 @@
+.DS_Store
+node_modules/
+.env
+config.local.json
+运行日志.txt
+server.log
+bin/
+latest-agent-task.json
+workspace/作品库/
+workspace/账号设定.md
+workspace/代表作.json
+workspace/0_待发布/*
+!workspace/0_待发布/.gitkeep
+workspace/0_常驻头像库/*
+!workspace/0_常驻头像库/.gitkeep
+workspace/0_自定义参考封面/*
+!workspace/0_自定义参考封面/.gitkeep
